@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.1](https://github.com/LBlend/mann-eller-kvinne-frontend/compare/4.1.0...4.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* update vulnerable deps ([23681a6](https://github.com/LBlend/mann-eller-kvinne-frontend/commit/23681a6cf187b34f29ca0a664d91a41a6ca2af32))
+
 ## [4.1.0](https://github.com/LBlend/mann-eller-kvinne-frontend/compare/4.0.0...4.1.0) (2026-11-06)
 
 
