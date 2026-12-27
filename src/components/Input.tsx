@@ -1,5 +1,4 @@
 import React, { useContext } from "react"
-import { useDebouncedCallback } from "use-debounce"
 import { InputContext } from "../contexts/InputContext"
 import { Model } from "../utils/Types"
 
@@ -8,9 +7,6 @@ import styles from "./Input.module.css"
 
 const Input = () => {
   const { setInput, state } = useContext(InputContext)
-  const debounced = useDebouncedCallback((value: string) => {
-    setInput({ ...state, text: value })
-  }, 1000)
 
   const inputHandler = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setInput({
@@ -27,7 +23,7 @@ const Input = () => {
         cols={40}
         defaultValue={state.text}
         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-          debounced(e.target.value)
+          setInput({ ...state, text: e.target.value })
         }
       ></textarea>
 

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react"
+import { useDebounce } from "use-debounce"
 import { InputContext } from "../contexts/InputContext"
 
 // Component styling
@@ -30,9 +31,12 @@ const genderOf = (prediction: PredictionOutput) => {
 
 const Prediction = () => {
   const [predicting, setPredicting] = useState(false)
+  const [updated, setUpdated] = useState(false)
   const [error, setError] = useState("")
   const [prediction, setPrediction] = useState<PredictionOutput>(noPrediction)
   const { state } = useContext(InputContext)
+  const [, textDebounce] = useDebounce(state.text, 1000)
+  const typing = textDebounce.isPending()
 
   // Set colors on prediction
   useEffect(() => {
@@ -48,31 +52,39 @@ const Prediction = () => {
   // Predict if text, set defaults if not
   useEffect(() => {
     const text = state.text.trim()
+    setUpdated(false)
 
     if (!text) {
-      setDefaultColors()
+      setPredicting(false)
       setError("")
       setPrediction(noPrediction)
+      return
     }
 
-    if (text && state.model) {
+    // Cancel stale requests on edit; debounce only the next prediction.
+    if (!typing && state.model) {
       if (text.length > 10000) {
+        setPredicting(false)
         setError("Teksten er for lang. Prøv med en mindre tekst")
         setPrediction(noPrediction)
         return
       }
       const controller = new AbortController()
+      let updateTimer: number
       setPredicting(true)
       predict(text, state.model, controller.signal)
         .then(res => {
           if (controller.signal.aborted) return
+          const { male, female } = res.probability
+          if (!Number.isFinite(male) || !Number.isFinite(female)) {
+            throw new Error("Incomplete prediction")
+          }
           setError("")
-          setPrediction({
-            male: res.probability.male,
-            female: res.probability.female,
-          })
+          setPrediction({ male, female })
+          setUpdated(true)
+          updateTimer = window.setTimeout(() => setUpdated(false), 2000)
         })
-        .catch(e => {
+        .catch(() => {
           if (controller.signal.aborted) return
           setError("Noe gikk galt")
           setPrediction(noPrediction)
@@ -81,9 +93,12 @@ const Prediction = () => {
           if (controller.signal.aborted) return
           setPredicting(false)
         })
-      return () => controller.abort()
+      return () => {
+        controller.abort()
+        window.clearTimeout(updateTimer)
+      }
     }
-  }, [state.text, state.model])
+  }, [state.text, state.model, typing])
 
   const renderOutput = () => {
     if (predicting) {
@@ -103,6 +118,11 @@ const Prediction = () => {
           </p>
           <p>Sannsynlighet for mann: {toPercent(prediction.male)}</p>
           <p>Sannsynlighet for kvinne: {toPercent(prediction.female)}</p>
+          {updated && (
+            <span className={styles.updated}>
+              <span aria-hidden="true">✓</span> Oppdatert
+            </span>
+          )}
         </div>
       )
     }
@@ -127,7 +147,9 @@ const Prediction = () => {
   return (
     <div id={styles.predictionContainer}>
       <h2>🤖 Maskinen gjetter 🤖</h2>
-      {renderOutput()}
+      <div role="status" aria-atomic="true">
+        {renderOutput()}
+      </div>
     </div>
   )
 }

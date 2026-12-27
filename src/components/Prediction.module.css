@@ -31,7 +31,19 @@
 
 #prediction {
   display: grid;
+  position: relative;
   text-align: center;
+}
+
+.updated {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  justify-self: center;
+  padding: 0.15rem 0.75rem;
+  border-radius: 1rem;
+  background-color: hsl(250 20% 10% / 0.85);
+  color: white;
+  font-size: 0.875rem;
 }
 
 .error {
