@@ -53,12 +53,14 @@ const Prediction = () => {
       setDefaultColors()
       setError("")
       setPrediction(noPrediction)
+      setPredicting(false)
     }
 
     if (text && state.model) {
       if (text.length > 10000) {
         setError("Teksten er for lang. Prøv med en mindre tekst")
         setPrediction(noPrediction)
+        setPredicting(false)
         return
       }
       const controller = new AbortController()
